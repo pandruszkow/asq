@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#8B2635" rx="80"/>
+  <!-- Plate -->
+  <ellipse cx="256" cy="390" rx="180" ry="26" fill="#D4CFC8"/>
+  <!-- Bottom sponge -->
+  <rect x="76" y="294" width="360" height="90" rx="14" fill="#C49840"/>
+  <!-- Cream -->
+  <rect x="76" y="270" width="360" height="26" fill="#F5F2EE"/>
+  <!-- Jam -->
+  <rect x="76" y="250" width="360" height="22" fill="#8B2635"/>
+  <!-- Cream -->
+  <rect x="76" y="228" width="360" height="24" fill="#F5F2EE"/>
+  <!-- Top sponge -->
+  <rect x="76" y="140" width="360" height="90" rx="14" fill="#C49840"/>
+  <!-- Icing dots -->
+  <circle cx="148" cy="140" r="7" fill="white" opacity="0.65"/>
+  <circle cx="200" cy="132" r="5" fill="white" opacity="0.55"/>
+  <circle cx="256" cy="136" r="7" fill="white" opacity="0.65"/>
+  <circle cx="312" cy="130" r="5" fill="white" opacity="0.55"/>
+  <circle cx="364" cy="138" r="7" fill="white" opacity="0.65"/>
+  <circle cx="174" cy="125" r="4" fill="white" opacity="0.45"/>
+  <circle cx="338" cy="124" r="4" fill="white" opacity="0.45"/>
+</svg>

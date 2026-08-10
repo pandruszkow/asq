@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Victoria Sponge">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#8B2635">
+<title>Victoria Sponge — Guided Baking App</title>
+<link rel="manifest" href="manifest.json">
+<style>
+/* ─── TOKENS ─── */
+:root {
+  --bg:        #F5F2EE;
+  --bg-alt:    #ECE8E1;
+  --surface:   #FFFFFF;
+  --fg:        #1A1815;
+  --fg2:       #5E5852;
+  --accent:    #8B2635;
+  --accent-bg: #F4DCE0;
+  --gold:      #9A7A35;
+  --gold-bg:   #F9F4E8;
+  --border:    #D4CFC8;
+  --check:     #2D7A4F;
+  --check-bg:  #E6F4EC;
+  --nav-h:     64px;
+
+  --font-serif: Georgia, 'Times New Roman', serif;
+  --font-sans:  system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono:  'Courier New', Courier, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:        #16141A;
+    --bg-alt:    #1D1B20;
+    --surface:   #1E1C22;
+    --fg:        #E8E3DA;
+    --fg2:       #8A8480;
+    --accent:    #C4506A;
+    --accent-bg: #2A1820;
+    --gold:      #C49840;
+    --gold-bg:   #231E14;
+    --border:    #2E2A28;
+    --check:     #4CAF7D;
+    --check-bg:  #12261C;
+    --nav-h:     64px;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:        #16141A;
+  --bg-alt:    #1D1B20;
+  --surface:   #1E1C22;
+  --fg:        #E8E3DA;
+  --fg2:       #8A8480;
+  --accent:    #C4506A;
+  --accent-bg: #2A1820;
+  --gold:      #C49840;
+  --gold-bg:   #231E14;
+  --border:    #2E2A28;
+  --check:     #4CAF7D;
+  --check-bg:  #12261C;
+}
+
+/* ─── RESET ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── APP SHELL ─── */
+#app {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ─── PROGRESS BAR ─── */
+#progress-bar-track {
+  height: 3px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+#progress-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.4s ease;
+}
+
+/* ─── HEADER ─── */
+#app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.25rem;
+  height: 52px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.header-title {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--fg);
+}
+
+.header-step-count {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--fg2);
+  letter-spacing: 0.06em;
+}
+
+.theme-toggle {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.72rem;
+  color: var(--fg2);
+  cursor: pointer;
+  font-family: var(--font-sans);
+}
+.theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ─── SCREENS ─── */
+#screens {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  padding-bottom: calc(var(--nav-h) + 1rem);
+}
+
+.screen {
+  display: none;
+  animation: fadeIn 0.25s ease;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem;
+}
+.screen.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── WELCOME SCREEN ─── */
+.welcome-hero {
+  text-align: center;
+  padding: 2rem 0 1.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.5rem;
+}
+
+.welcome-cake {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 1.5rem;
+}
+.w-plate { width: 140px; height: 8px; background: var(--border); border-radius: 50%; }
+.w-layer { width: 122px; height: 26px; background: var(--gold); border-radius: 3px; }
+.w-layer-top { border-radius: 3px 3px 0 0; }
+.w-jam   { width: 122px; height: 5px; background: var(--accent); }
+.w-cream { width: 122px; height: 6px; background: var(--bg-alt); }
+.w-icing { width: 122px; height: 4px; background: var(--bg-alt); border-top: 1px solid var(--border); }
+
+.welcome-title {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 400;
+  color: var(--fg);
+  margin-bottom: 0.4rem;
+}
+.welcome-sub {
+  font-size: 0.88rem;
+  color: var(--fg2);
+  margin-bottom: 0.5rem;
+}
+.welcome-meta {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  font-size: 0.78rem;
+  color: var(--fg2);
+  font-family: var(--font-mono);
+}
+
+.checklist-section { margin-bottom: 1.5rem; }
+.checklist-title {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fg2);
+  margin-bottom: 0.75rem;
+}
+
+.check-list { list-style: none; }
+.check-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s;
+}
+.check-list li:first-child { border-top: 1px solid var(--border); }
+.check-list li.done { color: var(--fg2); text-decoration: line-through; }
+
+.cb {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-top: 0.05rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s, background 0.15s;
+}
+.check-list li.done .cb {
+  background: var(--check);
+  border-color: var(--check);
+}
+.cb-tick { display: none; color: white; font-size: 12px; font-weight: bold; }
+.check-list li.done .cb-tick { display: block; }
+
+.ing-detail {
+  display: flex;
+  flex-direction: column;
+}
+.ing-detail-qty {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent);
+}
+.ing-detail-name { font-weight: 500; }
+.ing-detail-brand { font-size: 0.78rem; color: var(--fg2); }
+.ing-store {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent);
+  text-decoration: none;
+  margin-top: 0.15rem;
+  display: inline-block;
+}
+.ing-store:hover { text-decoration: underline; }
+
+.start-btn {
+  width: 100%;
+  padding: 1rem;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  margin-top: 1rem;
+  transition: background 0.15s;
+}
+.start-btn:hover { background: var(--gold); }
+.start-btn:active { transform: scale(0.99); }
+
+/* ─── STEP SCREEN ─── */
+.step-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.step-num-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.step-of {
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  color: var(--fg2);
+  letter-spacing: 0.06em;
+}
+.step-title-h2 {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.2;
+  margin-bottom: 0.35rem;
+  text-wrap: balance;
+}
+
+/* Timer */
+.timer-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.timer-display {
+  font-family: var(--font-mono);
+  font-size: 2.5rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+  letter-spacing: 0.02em;
+  min-width: 90px;
+}
+.timer-display.urgent { color: var(--accent); }
+.timer-controls { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.timer-btn {
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-alt);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.timer-btn.primary { background: var(--accent); color: white; border-color: var(--accent); }
+.timer-btn:hover { border-color: var(--accent); }
+.timer-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg2);
+  margin-bottom: 0.3rem;
+}
+
+/* Step tasks */
+.tasks-section { margin-bottom: 1.25rem; }
+.tasks-heading {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fg2);
+  margin-bottom: 0.65rem;
+}
+
+.task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+}
+.task-item:first-child { border-top: 1px solid var(--border); }
+.task-item.task-done { opacity: 0.55; }
+.task-item.task-done .task-text { text-decoration: line-through; }
+
+.task-cb {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+.task-item.task-done .task-cb {
+  background: var(--check);
+  border-color: var(--check);
+}
+.task-cb-tick { display: none; color: white; font-size: 13px; }
+.task-item.task-done .task-cb-tick { display: block; }
+
+.task-text {
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.task-text strong { color: var(--fg); }
+
+/* Visual cue */
+.visual-cue {
+  background: var(--gold-bg);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 4px 4px 0;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+.visual-cue-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.3rem;
+}
+
+/* Warning */
+.step-warn {
+  background: var(--accent-bg);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 4px 4px 0;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--fg);
+}
+.step-warn-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.3rem;
+}
+
+/* Tips accordion */
+.tips-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.7rem 1rem;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--fg2);
+  cursor: pointer;
+  margin-bottom: 0.5rem;
+  transition: border-color 0.15s;
+  letter-spacing: 0.03em;
+}
+.tips-toggle:hover { border-color: var(--accent); color: var(--accent); }
+.tips-toggle .arrow { transition: transform 0.2s; font-size: 0.7rem; }
+.tips-toggle.open .arrow { transform: rotate(180deg); }
+
+.tips-body {
+  display: none;
+  padding: 0.75rem 1rem;
+  background: var(--bg-alt);
+  border-radius: 4px;
+  margin-bottom: 1rem;
+}
+.tips-body.open { display: block; }
+.tips-body ul { list-style: none; }
+.tips-body li {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  padding: 0.35rem 0 0.35rem 1rem;
+  position: relative;
+  color: var(--fg2);
+  border-bottom: 1px solid var(--border);
+}
+.tips-body li:last-child { border-bottom: none; }
+.tips-body li::before {
+  content: '·';
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-weight: bold;
+}
+
+/* ─── DONE SCREEN ─── */
+.done-screen {
+  text-align: center;
+  padding: 3rem 1.5rem;
+}
+.done-cake {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin: 0 auto 2rem;
+  width: fit-content;
+}
+.done-title {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 400;
+  margin-bottom: 0.5rem;
+}
+.done-sub {
+  font-size: 0.95rem;
+  color: var(--fg2);
+  margin-bottom: 2rem;
+  line-height: 1.7;
+  max-width: 380px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.done-notes {
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+.done-notes h3 {
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg2);
+  font-weight: 400;
+  margin-bottom: 0.6rem;
+}
+.done-notes p { font-size: 0.88rem; line-height: 1.65; }
+.done-notes p + p { margin-top: 0.5rem; }
+.restart-btn {
+  display: inline-block;
+  padding: 0.9rem 2rem;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+.restart-btn:hover { background: var(--gold); }
+
+/* ─── BOTTOM NAV ─── */
+#bottom-nav {
+  height: var(--nav-h);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.25rem;
+  flex-shrink: 0;
+  gap: 0.75rem;
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-alt);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  min-width: 80px;
+  justify-content: center;
+}
+.nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+.nav-btn:disabled { opacity: 0.3; cursor: default; }
+.nav-btn:disabled:hover { border-color: var(--border); color: var(--fg); }
+.nav-btn.primary {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+  flex: 1;
+}
+.nav-btn.primary:hover { background: var(--gold); border-color: var(--gold); color: white; }
+
+.nav-step-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--fg2);
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
+/* Safe area insets for iPhone */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  #bottom-nav { padding-bottom: calc(0.5rem + env(safe-area-inset-bottom)); height: auto; min-height: var(--nav-h); }
+}
+
+@media (min-width: 640px) {
+  .screen { padding: 2rem 1.5rem; }
+  .welcome-title { font-size: 2.5rem; }
+  .step-title-h2 { font-size: 1.75rem; }
+}
+</style>
+</head>
+<body data-theme="">
+<div id="app">
+  <div id="progress-bar-track"><div id="progress-bar-fill" style="width:0%"></div></div>
+
+  <header id="app-header">
+    <span class="header-title">Victoria Sponge</span>
+    <span class="header-step-count" id="step-count-label"></span>
+    <button class="theme-toggle" onclick="toggleTheme()">☀/☾</button>
+  </header>
+
+  <div id="screens">
+
+    <!-- ═══════════════ WELCOME ═══════════════ -->
+    <div class="screen active" id="screen-0">
+      <div class="welcome-hero">
+        <div class="welcome-cake" aria-hidden="true">
+          <div class="w-icing"></div>
+          <div class="w-layer w-layer-top"></div>
+          <div class="w-cream"></div>
+          <div class="w-jam"></div>
+          <div class="w-cream"></div>
+          <div class="w-layer"></div>
+          <div class="w-plate"></div>
+        </div>
+        <h1 class="welcome-title">Victoria Sponge</h1>
+        <p class="welcome-sub">A guided, step-by-step baking companion</p>
+        <div class="welcome-meta">
+          <span>8–10 servings</span>
+          <span>~2 hours</span>
+          <span>8 steps</span>
+        </div>
+      </div>
+
+      <div class="checklist-section">
+        <p class="checklist-title">Equipment Checklist</p>
+        <ul class="check-list" id="equip-list">
+          <li onclick="toggleCheck(this)"><span class="cb"><span class="cb-tick">✓</span></span><span>Two 20 cm (8") sandwich tins</span></li>
+          <li onclick="toggleCheck(this)"><span class="cb"><span class="cb-tick">✓</span></span><span>Stand or hand electric mixer</span></li>
+          <li onclick="toggleCheck(this)"><span class="cb"><span class="cb-tick">✓</span></span><span>Digital kitchen scales</span></li>
+          <li onclick="toggleCheck(this)"><span class="cb"><span class="cb-tick">✓</span></span><span>Fine-mesh sieve</span></li>
+          <li onclick="toggleCheck(this)"><span class="cb"><span class="cb-tick">✓</span></span><span>Baking parchment</span></li>
+          <li onclick="toggleCheck(this)"><span class="cb"><span class="cb-tick">✓</span></span><span>Two wire cooling racks</span></li>
+          <li onclick="toggleCheck(this)"><span class="cb"><span class="cb-tick">✓</span></span><span>Palette knife or offset spatula</span></li>
+        </ul>
+      </div>
+
+      <div class="checklist-section">
+        <p class="checklist-title">Ingredients — tick off as you gather them</p>
+        <ul class="check-list" id="ing-list">
+          <li onclick="toggleCheck(this)">
+            <span class="cb"><span class="cb-tick">✓</span></span>
+            <span class="ing-detail">
+              <span class="ing-detail-qty">225 g</span>
+              <span class="ing-detail-name">Self-raising flour</span>
+              <span class="ing-detail-brand">McDougalls Supreme Sponge</span>
+              <a class="ing-store" href="https://www.sainsburys.co.uk/gol-ui/product/mcdougalls-1kg-speciality-supreme-sponge-self-raising-flour" target="_blank" rel="noopener" onclick="event.stopPropagation()">Buy at Sainsbury's ↗</a>
+            </span>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <span class="cb"><span class="cb-tick">✓</span></span>
+            <span class="ing-detail">
+              <span class="ing-detail-qty">225 g</span>
+              <span class="ing-detail-name">Caster sugar</span>
+              <span class="ing-detail-brand">Silver Spoon (1 kg)</span>
+              <a class="ing-store" href="https://www.tesco.com/groceries/en-GB/products/252528727" target="_blank" rel="noopener" onclick="event.stopPropagation()">Buy at Tesco ↗</a>
+            </span>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <span class="cb"><span class="cb-tick">✓</span></span>
+            <span class="ing-detail">
+              <span class="ing-detail-qty">225 g</span>
+              <span class="ing-detail-name">Unsalted butter, softened</span>
+              <span class="ing-detail-brand">Lurpak block (250 g) — take out 1 hour early</span>
+              <a class="ing-store" href="https://www.tesco.com/groceries/en-GB/products/255878060" target="_blank" rel="noopener" onclick="event.stopPropagation()">Buy at Tesco ↗</a>
+            </span>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <span class="cb"><span class="cb-tick">✓</span></span>
+            <span class="ing-detail">
+              <span class="ing-detail-qty">4 large</span>
+              <span class="ing-detail-name">Free-range eggs, room temperature</span>
+              <span class="ing-detail-brand">Clarence Court Burford Browns — take out 1 hour early</span>
+              <a class="ing-store" href="https://www.waitrose.com/ecom/products/clarence-court-large-burford-browns-fr-eggs/819592-635098-635099" target="_blank" rel="noopener" onclick="event.stopPropagation()">Buy at Waitrose ↗</a>
+            </span>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <span class="cb"><span class="cb-tick">✓</span></span>
+            <span class="ing-detail">
+              <span class="ing-detail-qty">1 tsp</span>
+              <span class="ing-detail-name">Baking powder</span>
+              <span class="ing-detail-brand">Dr. Oetker (170 g tub)</span>
+              <a class="ing-store" href="https://www.tesco.com/groceries/en-GB/products/282996414" target="_blank" rel="noopener" onclick="event.stopPropagation()">Buy at Tesco ↗</a>
+            </span>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <span class="cb"><span class="cb-tick">✓</span></span>
+            <span class="ing-detail">
+              <span class="ing-detail-qty">1 tsp</span>
+              <span class="ing-detail-name">Pure vanilla extract</span>
+              <span class="ing-detail-brand">Nielsen-Massey (60 ml)</span>
+              <a class="ing-store" href="https://www.waitrose.com/ecom/products/nielsen-massey-vanilla-extract/878157-654491-654492" target="_blank" rel="noopener" onclick="event.stopPropagation()">Buy at Waitrose ↗</a>
+            </span>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <span class="cb"><span class="cb-tick">✓</span></span>
+            <span class="ing-detail">
+              <span class="ing-detail-qty">4 tbsp</span>
+              <span class="ing-detail-name">Raspberry conserve</span>
+              <span class="ing-detail-brand">Bonne Maman (370 g)</span>
+              <a class="ing-store" href="https://www.waitrose.com/ecom/products/bonne-maman-raspberry-conserve/077160-39213-39214" target="_blank" rel="noopener" onclick="event.stopPropagation()">Buy at Waitrose ↗</a>
+            </span>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <span class="cb"><span class="cb-tick">✓</span></span>
+            <span class="ing-detail">
+              <span class="ing-detail-qty">150 ml</span>
+              <span class="ing-detail-name">Double cream</span>
+              <span class="ing-detail-brand">Tesco British Double Cream — keep cold until use</span>
+              <a class="ing-store" href="https://www.tesco.com/groceries/en-GB/products/262479533" target="_blank" rel="noopener" onclick="event.stopPropagation()">Buy at Tesco ↗</a>
+            </span>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <span class="cb"><span class="cb-tick">✓</span></span>
+            <span class="ing-detail">
+              <span class="ing-detail-qty">2 tbsp</span>
+              <span class="ing-detail-name">Icing sugar, for dusting</span>
+              <span class="ing-detail-brand">Silver Spoon (500 g)</span>
+              <a class="ing-store" href="https://www.tesco.com/groceries/en-GB/products/301965342" target="_blank" rel="noopener" onclick="event.stopPropagation()">Buy at Tesco ↗</a>
+            </span>
+          </li>
+        </ul>
+      </div>
+
+      <button class="start-btn" onclick="goToStep(1)">Begin Baking — Step 1 →</button>
+    </div>
+
+    <!-- ═══════════════ STEP 1 ═══════════════ -->
+    <div class="screen" id="screen-1">
+      <div class="step-eyebrow">
+        <div class="step-num-badge">1</div>
+        <span class="step-of">Step 1 of 8</span>
+      </div>
+      <h2 class="step-title-h2">Preheat Oven &amp; Prepare Tins</h2>
+
+      <div class="timer-block">
+        <div>
+          <div class="timer-label">Passive wait</div>
+          <div class="timer-display" id="timer-1">15:00</div>
+        </div>
+        <div class="timer-controls">
+          <button class="timer-btn primary" onclick="startTimer(1, 15*60)">Start</button>
+          <button class="timer-btn" onclick="resetTimer(1, 15*60)">Reset</button>
+        </div>
+      </div>
+
+      <div class="tasks-section">
+        <p class="tasks-heading">Tasks</p>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Set oven to <strong>180°C / 160°C fan / Gas 4</strong>. Switch on now — it needs the full 15–20 minutes to reach temperature throughout.</p>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Using <strong>softened (not melted) butter</strong>, grease the inside of both 20 cm sandwich tins — base and sides.</p>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Trace the base of each tin on baking parchment. Cut <strong>just inside</strong> the line so circles fit flat. Press one into each tin.</p>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Position the oven rack in the <strong>exact centre</strong>. Both tins will bake on the same shelf — never split between two shelves.</p>
+        </div>
+      </div>
+
+      <div class="visual-cue">
+        <div class="visual-cue-label">Look &amp; feel</div>
+        Do not line the sides of the tins — the batter needs to grip the buttered walls to rise evenly. Base only.
+      </div>
+
+      <div class="step-warn">
+        <div class="step-warn-label">Common mistake</div>
+        Placing the batter in an under-preheated oven is the single most common cause of a dense, sunken Victoria Sponge. Wait the full time.
+      </div>
+
+      <button class="tips-toggle" onclick="toggleTips(this)">
+        Pro Tips <span class="arrow">▾</span>
+      </button>
+      <div class="tips-body">
+        <ul>
+          <li>An oven thermometer (under £10) removes the biggest variable in home baking. Most ovens run 10–20°C off from their dial.</li>
+          <li>Fan oven? Drop to 160°C — fan circulation adds ~20°C of effective heat. At 180°C fan, the exterior sets too fast.</li>
+          <li>Dark non-stick tins absorb more radiant heat and over-brown the outside. Light-coloured anodised aluminium tins are ideal.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══════════════ STEP 2 ═══════════════ -->
+    <div class="screen" id="screen-2">
+      <div class="step-eyebrow">
+        <div class="step-num-badge">2</div>
+        <span class="step-of">Step 2 of 8</span>
+      </div>
+      <h2 class="step-title-h2">Cream Butter &amp; Sugar</h2>
+
+      <div class="timer-block">
+        <div>
+          <div class="timer-label">Active mixing</div>
+          <div class="timer-display" id="timer-2">07:00</div>
+        </div>
+        <div class="timer-controls">
+          <button class="timer-btn primary" onclick="startTimer(2, 7*60)">Start</button>
+          <button class="timer-btn" onclick="resetTimer(2, 7*60)">Reset</button>
+        </div>
+      </div>
+
+      <div class="tasks-section">
+        <p class="tasks-heading">Tasks</p>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Confirm butter is at <strong>18–21°C</strong>: presses slowly under thumb, feels cool but not firm. Never greasy or shiny.</p>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Put <strong>225 g butter</strong> and <strong>225 g caster sugar</strong> in the mixer bowl. Start on <strong>lowest speed</strong> for 60 seconds to combine without throwing sugar out of the bowl.</p>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Increase to <strong>medium speed</strong> (Speed 4 on a KitchenAid). Beat for 5–7 minutes, scraping the bowl and paddle with a spatula every 90 seconds.</p>
+        </div>
+      </div>
+
+      <div class="visual-cue">
+        <div class="visual-cue-label">Ready when</div>
+        The mixture is <strong>very pale — almost ivory white</strong>, roughly double its original volume, and mousse-like in texture. Rub a little between your fingers — you should feel no sugar grains.
+      </div>
+
+      <div class="step-warn">
+        <div class="step-warn-label">Most common mistake</div>
+        Stopping too early when the mixture looks "combined" but is still yellow. A yellow mixture at 3 minutes needs more time. This stage determines the lightness of the entire sponge.
+      </div>
+
+      <button class="tips-toggle" onclick="toggleTips(this)">
+        Pro Tips <span class="arrow">▾</span>
+      </button>
+      <div class="tips-body">
+        <ul>
+          <li>The pale colour comes from light scattering off thousands of tiny air bubbles trapped in the fat. This mechanical aeration is what lifts the sponge — not just the baking powder.</li>
+          <li>If your kitchen is cold (below 18°C), warm the mixing bowl with hot water then dry it before adding ingredients — cold bowls chill the butter and slow aeration.</li>
+          <li>Never run a stand mixer above medium for this. High speed flings batter up the sides unevenly.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══════════════ STEP 3 ═══════════════ -->
+    <div class="screen" id="screen-3">
+      <div class="step-eyebrow">
+        <div class="step-num-badge">3</div>
+        <span class="step-of">Step 3 of 8</span>
+      </div>
+      <h2 class="step-title-h2">Add Eggs</h2>
+
+      <div class="timer-block">
+        <div>
+          <div class="timer-label">Per egg</div>
+          <div class="timer-display" id="timer-3">01:00</div>
+        </div>
+        <div class="timer-controls">
+          <button class="timer-btn primary" onclick="startTimer(3, 60)">Start (1 min)</button>
+          <button class="timer-btn" onclick="resetTimer(3, 60)">Reset</button>
+        </div>
+      </div>
+
+      <div class="tasks-section">
+        <p class="tasks-heading">Tasks</p>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Crack <strong>one egg</strong> into a small bowl first to check for shell. With mixer on medium, add it to the batter.</p>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Beat for a full <strong>45–60 seconds</strong>. Scrape the bowl. Add egg 2 — repeat. Then egg 3, then egg 4. Use the timer for each egg.</p>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">After the 4th egg, increase to <strong>medium-high</strong> for a final 20–30 seconds to fully emulsify.</p>
+        </div>
+      </div>
+
+      <div class="visual-cue">
+        <div class="visual-cue-label">Ready when</div>
+        Very pale, voluminous, mousse-like. Holds a soft ribbon for 3–4 seconds when the paddle is lifted. After egg 1 it may look broken — this is normal. It should come together beautifully by egg 3.
+      </div>
+
+      <div class="step-warn">
+        <div class="step-warn-label">If the mixture curdles (looks grainy)</div>
+        Add <strong>1 level tablespoon</strong> of your weighed flour. Drop to low speed and beat gently for 30–45 seconds until smooth. Then continue adding remaining eggs. Do not add more than 2 rescue tablespoons.
+      </div>
+
+      <button class="tips-toggle" onclick="toggleTips(this)">
+        Pro Tips <span class="arrow">▾</span>
+      </button>
+      <div class="tips-body">
+        <ul>
+          <li>Cold eggs shock the fat. Room temperature eggs (the same ~20°C as the butter) are non-negotiable for a smooth emulsion.</li>
+          <li>Adding all 4 eggs at once overwhelms the fat structure and causes a split that is very hard to rescue.</li>
+          <li>The scrape between each egg isn't optional — un-incorporated pockets of butter at the bowl base won't mix in later.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══════════════ STEP 4 ═══════════════ -->
+    <div class="screen" id="screen-4">
+      <div class="step-eyebrow">
+        <div class="step-num-badge">4</div>
+        <span class="step-of">Step 4 of 8</span>
+      </div>
+      <h2 class="step-title-h2">Add Vanilla &amp; Fold in Flour</h2>
+
+      <div class="tasks-section">
+        <p class="tasks-heading">Tasks</p>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Add <strong>1 tsp vanilla extract</strong> directly to the batter and stir through gently with the spatula.</p>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Sift <strong>225 g flour</strong> and <strong>1 tsp baking powder</strong> together through a fine-mesh sieve held high above the bowl, in one pass.</p>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Add the flour in <strong>3 equal portions</strong>. After each, use a large metal spoon to fold with a <strong>figure-8 motion</strong>: plunge down the centre, sweep the base, up the far side, fold over top. Rotate bowl 90° between strokes. ~10–12 folds per addition.</p>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text"><strong>Dropping test:</strong> load the spoon, hold horizontal. Batter should drop cleanly in 4–6 seconds. If stiffer, add milk 1 tbsp at a time, folding gently.</p>
+        </div>
+      </div>
+
+      <div class="visual-cue">
+        <div class="visual-cue-label">Ready when</div>
+        No dry flour streaks remain. Batter is pale, matte, smooth, and thick — it holds a gentle ribbon when dropped back into the bowl.
+      </div>
+
+      <div class="step-warn">
+        <div class="step-warn-label">Critical — Bake Immediately</div>
+        Once flour meets the liquid batter, leavening begins. Pour into tins and get into the oven without delay. Do not pause, rest, or leave the batter in the bowl.
+      </div>
+
+      <button class="tips-toggle" onclick="toggleTips(this)">
+        Pro Tips <span class="arrow">▾</span>
+      </button>
+      <div class="tips-body">
+        <ul>
+          <li>Use a metal spoon, not a wooden spoon or a whisk. Metal has a thin edge that cuts cleanly without compressing air. Wood drags; a whisk develops gluten in a single stir.</li>
+          <li>Never use the electric mixer at this stage — any rotary action develops gluten strands and deflates air simultaneously.</li>
+          <li>"Just combined" is the target. Every unnecessary fold costs you lightness in the finished sponge.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══════════════ STEP 5 ═══════════════ -->
+    <div class="screen" id="screen-5">
+      <div class="step-eyebrow">
+        <div class="step-num-badge">5</div>
+        <span class="step-of">Step 5 of 8</span>
+      </div>
+      <h2 class="step-title-h2">Fill Tins &amp; Bake</h2>
+
+      <div class="timer-block">
+        <div>
+          <div class="timer-label">Baking time</div>
+          <div class="timer-display" id="timer-5">25:00</div>
+        </div>
+        <div class="timer-controls">
+          <button class="timer-btn primary" onclick="startTimer(5, 25*60)">Start</button>
+          <button class="timer-btn" onclick="resetTimer(5, 25*60)">Reset</button>
+        </div>
+      </div>
+
+      <div class="tasks-section">
+        <p class="tasks-heading">Tasks</p>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Place tin 1 on the scale, tare, pour in roughly half the batter. Note weight. Tare, fill tin 2 to match within 5 g. This ensures even layers and matching bake times.</p>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Level each surface with a palette knife, leaving a faint <strong>2–3 mm dip</strong> in the very centre. This compensates for edge rise during baking and gives a flat layer.</p>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Tap each tin gently on the counter twice to release large air pockets. Place <strong>side by side on the centre shelf</strong>. Start the timer.</p>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text"><strong>Do not open the oven</strong> for the first 15 minutes. Check from 20 minutes: press centre gently — should spring back immediately. Insert a skewer — should come out clean.</p>
+        </div>
+      </div>
+
+      <div class="visual-cue">
+        <div class="visual-cue-label">Done when</div>
+        Top is an even <strong>golden-amber</strong> (like a digestive biscuit). Springs back immediately when pressed in the centre. Skewer comes out clean or with a few dry crumbs. Edges have pulled very slightly away from the tin sides.
+      </div>
+
+      <div class="step-warn">
+        <div class="step-warn-label">Never open in first 15 minutes</div>
+        Cold air and vibration will cause the centre to sink irreparably while the structure is still setting. Check only after 20 minutes.
+      </div>
+    </div>
+
+    <!-- ═══════════════ STEP 6 ═══════════════ -->
+    <div class="screen" id="screen-6">
+      <div class="step-eyebrow">
+        <div class="step-num-badge">6</div>
+        <span class="step-of">Step 6 of 8</span>
+      </div>
+      <h2 class="step-title-h2">Cool the Cakes</h2>
+
+      <div class="timer-block">
+        <div>
+          <div class="timer-label">Cooling time</div>
+          <div class="timer-display" id="timer-6">60:00</div>
+        </div>
+        <div class="timer-controls">
+          <button class="timer-btn primary" onclick="startTimer(6, 60*60)">Start</button>
+          <button class="timer-btn" onclick="resetTimer(6, 60*60)">Reset</button>
+        </div>
+      </div>
+
+      <div class="tasks-section">
+        <p class="tasks-heading">Tasks</p>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Remove tins and rest on a heatproof surface for <strong>5–10 minutes</strong>. Do not turn out immediately — the crumb is fragile when hot.</p>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Run a palette knife around the inner edge of each tin. Invert onto a wire rack. Lift tin away. <strong>Peel off baking parchment while still warm</strong> — it tears if left to cool on.</p>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Turn sponges <strong>right-side up</strong>. Cool for 45–60 minutes. Test by pressing the centre — no warmth should be detectable from within before you fill.</p>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">While cakes cool, put your <strong>mixing bowl in the freezer</strong> — you'll need it cold for whipping cream in Step 7.</p>
+        </div>
+      </div>
+
+      <div class="visual-cue">
+        <div class="visual-cue-label">Fully cooled when</div>
+        The centre feels completely cool when firmly pressed — not just the surface, but no warmth at all from within. A tapped base gives a hollow sound rather than a dense thud.
+      </div>
+
+      <div class="step-warn">
+        <div class="step-warn-label">Never fill a warm cake</div>
+        Cream melts on contact with any residual heat. Jam soaks into a warm crumb rather than sitting as a distinct layer. The result is a collapsed, soggy filling.
+      </div>
+    </div>
+
+    <!-- ═══════════════ STEP 7 ═══════════════ -->
+    <div class="screen" id="screen-7">
+      <div class="step-eyebrow">
+        <div class="step-num-badge">7</div>
+        <span class="step-of">Step 7 of 8</span>
+      </div>
+      <h2 class="step-title-h2">Whip Cream &amp; Assemble</h2>
+
+      <div class="timer-block">
+        <div>
+          <div class="timer-label">Cream whipping</div>
+          <div class="timer-display" id="timer-7">04:00</div>
+        </div>
+        <div class="timer-controls">
+          <button class="timer-btn primary" onclick="startTimer(7, 4*60)">Start</button>
+          <button class="timer-btn" onclick="resetTimer(7, 4*60)">Reset</button>
+        </div>
+      </div>
+
+      <div class="tasks-section">
+        <p class="tasks-heading">Tasks</p>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Take the chilled bowl from the freezer. Pour in <strong>150 ml cold double cream</strong> straight from the fridge. Whip on <strong>low for 30 seconds</strong>, then <strong>medium for 2–3 minutes</strong>, watching closely from 2 minutes.</p>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Stop at <strong>soft-to-medium peaks</strong>: lift the whisk — the tip should stand upright and hold its shape, but the very end curls over gently. Not rigid, not floppy. Use immediately.</p>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Place the base sponge on a serving plate, <strong>flat-side down</strong>. Spread <strong>4 tbsp raspberry conserve</strong> to within 1 cm of the edge.</p>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Spoon whipped cream onto the jam. Spread in an even layer, keeping it 5 mm inside the jam border so filling doesn't overflow.</p>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Position the second sponge with its <strong>flat base facing up</strong>. Lower it straight down — don't slide. Apply the lightest pressure to bond the layers.</p>
+        </div>
+      </div>
+
+      <div class="visual-cue">
+        <div class="visual-cue-label">Soft-to-medium peaks look like</div>
+        Smooth, glossy, cloud-like. A peak that stands and holds, with the very tip curling slightly — not rigid, not drooping. Stop here. A hand whisk in the final 20 seconds gives more control than a machine.
+      </div>
+
+      <div class="step-warn">
+        <div class="step-warn-label">Over-whipping cannot be rescued</div>
+        Grainy, yellow, or lumpy cream means you've started making butter. The cream must be discarded. Stop at soft-to-medium peaks — it's better to under-whip slightly.
+      </div>
+
+      <button class="tips-toggle" onclick="toggleTips(this)">
+        Pro Tips <span class="arrow">▾</span>
+      </button>
+      <div class="tips-body">
+        <ul>
+          <li>Whip the cream immediately before assembly — never ahead and left sitting. It weeps and loses volume within minutes at room temperature.</li>
+          <li>150 ml double cream whips to about 280–300 ml in volume — exactly right for a single filling layer. Do not be tempted to add more.</li>
+          <li>The filling goes jam first, then cream on top of the jam — not on a separate layer. This keeps the filling cohesive and the top sponge from sliding.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══════════════ STEP 8 ═══════════════ -->
+    <div class="screen" id="screen-8">
+      <div class="step-eyebrow">
+        <div class="step-num-badge">8</div>
+        <span class="step-of">Step 8 of 8</span>
+      </div>
+      <h2 class="step-title-h2">Finish &amp; Serve</h2>
+
+      <div class="tasks-section">
+        <p class="tasks-heading">Tasks</p>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Fill a small sieve with <strong>2 tbsp icing sugar</strong>. Hold it 25–30 cm above the cake and tap in slow, even passes across the entire top. Build two light layers rather than one heavy fall. <strong>Dust immediately before serving</strong> — it dissolves within 30–60 minutes.</p>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Serve at <strong>room temperature (18–20°C)</strong>. Cold dulls the butter flavour and the jam. If the cake was refrigerated, allow 20–30 minutes to come to temperature first, then dust and serve.</p>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <div class="task-cb"><span class="task-cb-tick">✓</span></div>
+          <p class="task-text">Slice with a long, sharp knife using a gentle sawing motion to avoid compressing the layers.</p>
+        </div>
+      </div>
+
+      <div class="visual-cue">
+        <div class="visual-cue-label">The finished cake</div>
+        Sitting level, showing a clean stripe of deep raspberry and ivory cream at the equator. Top dusted with a light, even snowfall of icing sugar — opaque but thin enough to see the pale gold sponge beneath.
+      </div>
+
+      <div class="step-warn">
+        <div class="step-warn-label">Storage</div>
+        A cream-filled cake is perishable. Refrigerate in an airtight container and consume within <strong>24 hours</strong>. Unfilled sponge layers keep at room temperature (covered) for 24 hours — add cream no more than 2 hours before serving.
+      </div>
+
+      <button class="timer-btn primary" onclick="goToScreen(9)" style="width:100%;margin-top:0.75rem;padding:0.9rem;">
+        🎂 Cake is done — See Summary
+      </button>
+    </div>
+
+    <!-- ═══════════════ DONE ═══════════════ -->
+    <div class="screen" id="screen-9">
+      <div class="done-screen">
+        <div class="done-cake" aria-hidden="true">
+          <div class="w-icing"></div>
+          <div class="w-layer w-layer-top"></div>
+          <div class="w-cream"></div>
+          <div class="w-jam"></div>
+          <div class="w-cream"></div>
+          <div class="w-layer"></div>
+          <div class="w-plate"></div>
+        </div>
+        <h2 class="done-title">Your Victoria Sponge is ready.</h2>
+        <p class="done-sub">Well done — you've made one of Britain's finest bakes, properly. The only thing left is to eat it.</p>
+
+        <div class="done-notes">
+          <h3>Serving &amp; Storage</h3>
+          <p>Serve at room temperature — cold sponge mutes the flavour. If refrigerated, allow 20–30 minutes before serving.</p>
+          <p>A cream-filled cake keeps in the fridge for <strong>up to 24 hours</strong>. Unfilled sponge layers keep at room temperature, covered, for 24 hours.</p>
+          <p>Dust with icing sugar immediately before the cake reaches the table — never ahead of time.</p>
+        </div>
+
+        <div class="done-notes">
+          <h3>Allergens</h3>
+          <p>Contains: <strong>Gluten</strong> (wheat), <strong>Dairy</strong> (butter, cream), <strong>Eggs</strong>. Check individual product labels for traces of tree nuts.</p>
+        </div>
+
+        <button class="restart-btn" onclick="restartApp()">Start Again →</button>
+      </div>
+    </div>
+
+  </div><!-- /screens -->
+
+  <!-- ─── BOTTOM NAV ─── -->
+  <nav id="bottom-nav">
+    <button class="nav-btn" id="btn-prev" onclick="navPrev()" disabled>← Back</button>
+    <span class="nav-step-label" id="nav-label"></span>
+    <button class="nav-btn primary" id="btn-next" onclick="navNext()">Next Step →</button>
+  </nav>
+</div>
+
+<script>
+// ─── STATE ───
+let currentScreen = 0;
+const TOTAL_STEPS = 8;
+const timers = {};
+const timerIntervals = {};
+
+// ─── NAVIGATION ───
+function goToScreen(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('screen-' + n);
+  if (target) { target.classList.add('active'); currentScreen = n; }
+  document.getElementById('screens').scrollTop = 0;
+  updateNav();
+  updateProgress();
+}
+
+function goToStep(n) { goToScreen(n); }
+
+function navNext() {
+  if (currentScreen < TOTAL_STEPS + 1) goToScreen(currentScreen + 1);
+}
+
+function navPrev() {
+  if (currentScreen > 0) goToScreen(currentScreen - 1);
+}
+
+function updateNav() {
+  const prev = document.getElementById('btn-prev');
+  const next = document.getElementById('btn-next');
+  const label = document.getElementById('nav-label');
+  const hdr = document.getElementById('step-count-label');
+
+  prev.disabled = currentScreen === 0;
+
+  if (currentScreen === 0) {
+    next.textContent = 'Begin →';
+    label.textContent = 'Getting started';
+    hdr.textContent = '';
+    next.style.display = 'flex';
+  } else if (currentScreen >= TOTAL_STEPS + 1) {
+    next.style.display = 'none';
+    label.textContent = 'All done!';
+    hdr.textContent = 'Complete ✓';
+  } else {
+    next.textContent = currentScreen === TOTAL_STEPS ? 'Finish →' : 'Next →';
+    next.style.display = 'flex';
+    label.textContent = 'Step ' + currentScreen + ' of ' + TOTAL_STEPS;
+    hdr.textContent = currentScreen + ' / ' + TOTAL_STEPS;
+  }
+}
+
+function updateProgress() {
+  const pct = currentScreen === 0 ? 0
+    : currentScreen >= TOTAL_STEPS + 1 ? 100
+    : Math.round((currentScreen / TOTAL_STEPS) * 100);
+  document.getElementById('progress-bar-fill').style.width = pct + '%';
+}
+
+// ─── CHECKLISTS ───
+function toggleCheck(el) {
+  el.classList.toggle('done');
+}
+
+function toggleTask(el) {
+  el.classList.toggle('task-done');
+}
+
+// ─── TIPS ACCORDION ───
+function toggleTips(btn) {
+  btn.classList.toggle('open');
+  const body = btn.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+// ─── TIMERS ───
+function formatTime(seconds) {
+  const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+  const s = (seconds % 60).toString().padStart(2, '0');
+  return m + ':' + s;
+}
+
+function startTimer(id, total) {
+  if (timerIntervals[id]) { clearInterval(timerIntervals[id]); delete timerIntervals[id]; }
+  if (!timers[id]) timers[id] = total;
+
+  const el = document.getElementById('timer-' + id);
+  if (!el) return;
+
+  timerIntervals[id] = setInterval(() => {
+    timers[id]--;
+    if (timers[id] <= 0) {
+      timers[id] = 0;
+      clearInterval(timerIntervals[id]);
+      delete timerIntervals[id];
+      el.textContent = '00:00';
+      el.classList.add('urgent');
+      try { new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAA...').play(); } catch(e) {}
+      alert('⏱ Timer done! Check your step.');
+      return;
+    }
+    el.textContent = formatTime(timers[id]);
+    el.classList.toggle('urgent', timers[id] <= 30);
+  }, 1000);
+}
+
+function resetTimer(id, total) {
+  if (timerIntervals[id]) { clearInterval(timerIntervals[id]); delete timerIntervals[id]; }
+  timers[id] = total;
+  const el = document.getElementById('timer-' + id);
+  if (el) { el.textContent = formatTime(total); el.classList.remove('urgent'); }
+}
+
+// ─── THEME ───
+function toggleTheme() {
+  const root = document.documentElement;
+  const current = root.getAttribute('data-theme') || '';
+  if (current === 'dark') { root.setAttribute('data-theme', 'light'); }
+  else if (current === 'light') { root.removeAttribute('data-theme'); }
+  else { root.setAttribute('data-theme', 'dark'); }
+  try { localStorage.setItem('vs-theme', root.getAttribute('data-theme') || ''); } catch(e) {}
+}
+
+function loadTheme() {
+  try {
+    const t = localStorage.getItem('vs-theme');
+    if (t) document.documentElement.setAttribute('data-theme', t);
+  } catch(e) {}
+}
+
+// ─── RESTART ───
+function restartApp() {
+  document.querySelectorAll('.task-item').forEach(t => t.classList.remove('task-done'));
+  document.querySelectorAll('.check-list li').forEach(l => l.classList.remove('done'));
+  Object.keys(timerIntervals).forEach(id => { clearInterval(timerIntervals[id]); delete timerIntervals[id]; });
+  goToScreen(0);
+}
+
+// ─── INIT ───
+loadTheme();
+updateNav();
+updateProgress();
+
+// ─── SERVICE WORKER ───
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/victoria-sponge-app/sw.js')
+      .catch(() => {}); // fail silently when served from file://
+  });
+}
+</script>
+</body>
+</html>

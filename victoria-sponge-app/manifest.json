@@ -1,0 +1,26 @@
+{
+  "name": "Victoria Sponge — Guided Baking App",
+  "short_name": "Victoria Sponge",
+  "description": "A step-by-step guided cooking app for the classic British Victoria Sponge cake, with timers and ingredient checklists.",
+  "start_url": "/victoria-sponge-app/",
+  "display": "standalone",
+  "background_color": "#F5F2EE",
+  "theme_color": "#8B2635",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["food", "lifestyle"],
+  "lang": "en-GB"
+}

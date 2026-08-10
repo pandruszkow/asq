@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Victoria Sponge — Classic British Recipe</title>
+<style>
+/* ─── DESIGN TOKENS ─── */
+:root {
+  --bg:           #F5F2EE;
+  --bg-alt:       #ECE8E1;
+  --fg:           #1A1815;
+  --fg-muted:     #6B6560;
+  --accent:       #8B2635;
+  --accent-pale:  #F4DCE0;
+  --gold:         #9A7A35;
+  --border:       #D4CFC8;
+  --surface:      #EDE9E2;
+  --cream-layer:  #F9F4EA;
+
+  --font-serif: Georgia, 'Times New Roman', 'DejaVu Serif', serif;
+  --font-sans:  system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono:  'Courier New', Courier, 'Lucida Console', monospace;
+
+  --max-w: 700px;
+  --pad: clamp(1.25rem, 5vw, 2.5rem);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:           #16141A;
+    --bg-alt:       #1D1B20;
+    --fg:           #E8E3DA;
+    --fg-muted:     #7A7570;
+    --accent:       #C4506A;
+    --accent-pale:  #2A1820;
+    --gold:         #C49840;
+    --border:       #2E2A28;
+    --surface:      #1E1C20;
+    --cream-layer:  #211F1C;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:           #16141A;
+  --bg-alt:       #1D1B20;
+  --fg:           #E8E3DA;
+  --fg-muted:     #7A7570;
+  --accent:       #C4506A;
+  --accent-pale:  #2A1820;
+  --gold:         #C49840;
+  --border:       #2E2A28;
+  --surface:      #1E1C20;
+  --cream-layer:  #211F1C;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+a:hover { color: var(--gold); }
+
+.page { max-width: var(--max-w); margin: 0 auto; padding: 0 var(--pad); }
+
+/* ─── CAKE ILLUSTRATION ─── */
+.cake-art {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 2.5rem;
+  padding-top: 2.75rem;
+}
+.cake-plate  { width:180px; height:10px; background:var(--border); border-radius:50%; }
+.cake-layer  { width:160px; height:32px; background:linear-gradient(180deg,var(--gold) 0%,color-mix(in srgb,var(--gold),var(--bg) 30%) 100%); border-radius:4px; }
+.cake-layer-top { border-radius:4px 4px 0 0; }
+.cake-jam    { width:160px; height:6px; background:var(--accent); }
+.cake-cream  { width:160px; height:8px; background:var(--cream-layer); }
+.cake-icing  { width:160px; height:6px; background:repeating-linear-gradient(90deg,var(--cream-layer) 0,var(--cream-layer) 3px,transparent 3px,transparent 6px); border-top:1px solid var(--cream-layer); }
+
+/* ─── HEADER ─── */
+.site-header {
+  padding-bottom: 3rem;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+.recipe-eyebrow {
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--fg-muted); margin-bottom: 0.75rem;
+}
+.recipe-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.75rem,8vw,4.25rem);
+  font-weight: 400; line-height: 1.05; letter-spacing: -0.01em;
+  color: var(--fg); text-wrap: balance; margin-bottom: 0.5rem;
+}
+.recipe-subtitle { font-family:var(--font-serif); font-style:italic; font-size:1.1rem; color:var(--fg-muted); margin-bottom:2rem; }
+
+/* ─── META STRIP ─── */
+.meta-strip {
+  display:flex; justify-content:center; gap:0; flex-wrap:wrap;
+  border:1px solid var(--border); border-radius:2px; overflow:hidden;
+  max-width:460px; margin:0 auto;
+}
+.meta-item {
+  flex:1; min-width:110px; text-align:center;
+  padding:0.75rem 1rem; border-right:1px solid var(--border);
+}
+.meta-item:last-child { border-right:none; }
+.meta-label { display:block; font-size:0.65rem; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:var(--fg-muted); margin-bottom:0.2rem; }
+.meta-value { display:block; font-family:var(--font-serif); font-size:1rem; color:var(--fg); }
+
+/* ─── SECTIONS ─── */
+.section { padding:3rem 0; border-bottom:1px solid var(--border); }
+.section-heading { font-family:var(--font-sans); font-size:0.7rem; font-weight:400; letter-spacing:0.2em; text-transform:uppercase; color:var(--fg-muted); margin-bottom:1.75rem; }
+
+/* ─── EQUIPMENT ─── */
+.equipment-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:0.4rem 2rem; list-style:none; }
+.equipment-grid li { font-size:0.9rem; color:var(--fg-muted); padding-left:1rem; position:relative; }
+.equipment-grid li::before { content:'—'; position:absolute; left:0; color:var(--border); }
+
+/* ─── INGREDIENTS ─── */
+.ingredients-group { margin-bottom:2rem; }
+.ingredients-group:last-child { margin-bottom:0; }
+.group-label { font-size:0.65rem; font-weight:600; letter-spacing:0.18em; text-transform:uppercase; color:var(--accent); margin-bottom:0.9rem; }
+.ingredient-list { list-style:none; }
+.ingredient-list li {
+  display:grid; grid-template-columns:6rem 1fr auto; align-items:baseline;
+  gap:0 1rem; padding:0.55rem 0; border-bottom:1px solid var(--border); font-size:0.95rem;
+}
+.ingredient-list li:first-child { border-top:1px solid var(--border); }
+.ing-qty { font-family:var(--font-mono); font-size:0.82rem; color:var(--fg-muted); font-variant-numeric:tabular-nums; }
+.ing-name { font-family:var(--font-serif); color:var(--fg); }
+.ing-brand { font-size:0.78rem; color:var(--fg-muted); display:block; margin-top:0.1rem; }
+.store-link {
+  font-size:0.72rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase;
+  color:var(--accent); text-decoration:none; white-space:nowrap;
+  padding:0.2rem 0.5rem; border:1px solid color-mix(in srgb,var(--accent) 40%,transparent); border-radius:2px;
+  transition:background 0.15s,color 0.15s;
+}
+.store-link:hover { background:var(--accent-pale); color:var(--accent); }
+.optional-note { font-size:0.82rem; color:var(--fg-muted); font-style:italic; margin-top:0.9rem; padding-left:0.5rem; border-left:2px solid var(--border); }
+
+/* ─── METHOD ─── */
+.step { display:grid; grid-template-columns:3rem 1fr; gap:0 1.5rem; margin-bottom:3rem; }
+.step:last-child { margin-bottom:0; }
+.step-num { font-family:var(--font-serif); font-size:2.5rem; font-weight:400; line-height:1; color:var(--border); padding-top:0.1rem; font-variant-numeric:tabular-nums; }
+.step-title { font-family:var(--font-serif); font-size:1.2rem; font-weight:400; color:var(--fg); margin-bottom:0.35rem; display:flex; align-items:baseline; gap:0.75rem; flex-wrap:wrap; }
+.step-duration { font-family:var(--font-mono); font-size:0.68rem; letter-spacing:0.06em; color:var(--fg-muted); background:var(--bg-alt); border:1px solid var(--border); padding:0.15rem 0.5rem; border-radius:2px; vertical-align:middle; }
+.step-process { list-style:none; margin:0.75rem 0; }
+.step-process li { padding:0.3rem 0 0.3rem 1.25rem; position:relative; font-size:0.92rem; line-height:1.6; }
+.step-process li::before { content:''; position:absolute; left:0; top:0.7rem; width:5px; height:5px; border-radius:50%; background:var(--accent); opacity:0.5; }
+.step-cue { background:var(--surface); border-left:3px solid var(--gold); padding:0.6rem 0.9rem; margin:0.75rem 0; font-size:0.85rem; font-style:italic; color:var(--fg-muted); border-radius:0 2px 2px 0; }
+.step-cue strong { font-style:normal; color:var(--gold); font-weight:600; }
+.step-warning { background:var(--accent-pale); border-left:3px solid var(--accent); padding:0.55rem 0.9rem; margin:0.75rem 0; font-size:0.82rem; color:var(--fg); border-radius:0 2px 2px 0; }
+.step-warning strong { color:var(--accent); }
+
+/* ─── NOTES ─── */
+.notes-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1.5rem; }
+.note-card { background:var(--surface); padding:1.25rem 1.5rem; border-radius:2px; }
+.note-card h3 { font-family:var(--font-serif); font-size:0.85rem; font-weight:400; letter-spacing:0.08em; text-transform:uppercase; color:var(--fg-muted); margin-bottom:0.5rem; }
+.note-card p { font-size:0.88rem; line-height:1.65; }
+.allergen-strip { margin-top:2rem; padding:0.75rem 1rem; border:1px solid var(--border); border-radius:2px; font-size:0.78rem; color:var(--fg-muted); letter-spacing:0.04em; }
+.allergen-strip strong { color:var(--fg); }
+
+/* ─── FOOTER ─── */
+.site-footer { padding:3rem 0; display:flex; flex-direction:column; align-items:center; gap:1.25rem; text-align:center; }
+.app-cta { display:inline-flex; align-items:center; gap:0.5rem; font-size:0.85rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:white; background:var(--accent); padding:0.9rem 2rem; border-radius:2px; text-decoration:none; transition:background 0.15s; }
+.app-cta:hover { background:var(--gold); color:white; }
+.footer-note { font-size:0.78rem; color:var(--fg-muted); }
+
+@media(max-width:520px) {
+  .ingredient-list li { grid-template-columns:5rem 1fr; }
+  .store-link { grid-column:1/-1; justify-self:start; margin-top:0.25rem; }
+  .step { grid-template-columns:2rem 1fr; gap:0 1rem; }
+  .step-num { font-size:1.75rem; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header page">
+  <div class="cake-art" aria-hidden="true">
+    <div class="cake-icing"></div>
+    <div class="cake-layer cake-layer-top"></div>
+    <div class="cake-cream"></div>
+    <div class="cake-jam"></div>
+    <div class="cake-cream"></div>
+    <div class="cake-layer"></div>
+    <div class="cake-plate"></div>
+  </div>
+  <p class="recipe-eyebrow">Classic British Baking</p>
+  <h1 class="recipe-title">Victoria Sponge</h1>
+  <p class="recipe-subtitle">The quintessential afternoon tea cake, made properly.</p>
+  <div class="meta-strip">
+    <div class="meta-item"><span class="meta-label">Serves</span><span class="meta-value">8–10</span></div>
+    <div class="meta-item"><span class="meta-label">Active</span><span class="meta-value">35 min</span></div>
+    <div class="meta-item"><span class="meta-label">Total</span><span class="meta-value">~2 hrs</span></div>
+    <div class="meta-item"><span class="meta-label">Skill</span><span class="meta-value">Beginner</span></div>
+  </div>
+</header>
+
+<main class="page">
+
+  <section class="section">
+    <p class="section-heading">You Will Need</p>
+    <ul class="equipment-grid">
+      <li>Two 20&thinsp;cm (8&ldquo;) sandwich tins</li>
+      <li>Electric stand or hand mixer</li>
+      <li>Large metal spoon or spatula</li>
+      <li>Two wire cooling racks</li>
+      <li>Digital kitchen scales</li>
+      <li>Fine-mesh sieve</li>
+      <li>Baking parchment</li>
+      <li>Small offset palette knife</li>
+      <li>Oven thermometer (recommended)</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <p class="section-heading">Ingredients</p>
+
+    <div class="ingredients-group">
+      <p class="group-label">For the Sponge</p>
+      <ul class="ingredient-list">
+        <li>
+          <span class="ing-qty">225&thinsp;g</span>
+          <span><span class="ing-name">Self-raising flour</span><span class="ing-brand">McDougalls Supreme Sponge — specialist sponge flour for a lighter crumb</span></span>
+          <a class="store-link" href="https://www.sainsburys.co.uk/gol-ui/product/mcdougalls-1kg-speciality-supreme-sponge-self-raising-flour" target="_blank" rel="noopener">Sainsbury&rsquo;s</a>
+        </li>
+        <li>
+          <span class="ing-qty">225&thinsp;g</span>
+          <span><span class="ing-name">Caster sugar</span><span class="ing-brand">Silver Spoon (1&thinsp;kg) — fine grain dissolves quickly for an even sponge</span></span>
+          <a class="store-link" href="https://www.tesco.com/groceries/en-GB/products/252528727" target="_blank" rel="noopener">Tesco</a>
+        </li>
+        <li>
+          <span class="ing-qty">225&thinsp;g</span>
+          <span><span class="ing-name">Unsalted butter, softened</span><span class="ing-brand">Lurpak block (250&thinsp;g) — must be block, not spreadable; softened to 18–21°C</span></span>
+          <a class="store-link" href="https://www.tesco.com/groceries/en-GB/products/255878060" target="_blank" rel="noopener">Tesco</a>
+        </li>
+        <li>
+          <span class="ing-qty">4 large</span>
+          <span><span class="ing-name">Free-range eggs, room temperature</span><span class="ing-brand">Clarence Court Burford Browns (6-pack) — rich golden yolks, superior colour and flavour</span></span>
+          <a class="store-link" href="https://www.waitrose.com/ecom/products/clarence-court-large-burford-browns-fr-eggs/819592-635098-635099" target="_blank" rel="noopener">Waitrose</a>
+        </li>
+        <li>
+          <span class="ing-qty">1&thinsp;tsp</span>
+          <span><span class="ing-name">Baking powder</span><span class="ing-brand">Dr.&thinsp;Oetker (170&thinsp;g tub) — SR flour already contains leavening; this is a small additional boost</span></span>
+          <a class="store-link" href="https://www.tesco.com/groceries/en-GB/products/282996414" target="_blank" rel="noopener">Tesco</a>
+        </li>
+        <li>
+          <span class="ing-qty">1&thinsp;tsp</span>
+          <span><span class="ing-name">Pure vanilla extract</span><span class="ing-brand">Nielsen-Massey (60&thinsp;ml) — cold-extracted; use extract, never essence</span></span>
+          <a class="store-link" href="https://www.waitrose.com/ecom/products/nielsen-massey-vanilla-extract/878157-654491-654492" target="_blank" rel="noopener">Waitrose</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="ingredients-group">
+      <p class="group-label">For the Filling &amp; Finish</p>
+      <ul class="ingredient-list">
+        <li>
+          <span class="ing-qty">4&thinsp;tbsp</span>
+          <span><span class="ing-name">Raspberry conserve</span><span class="ing-brand">Bonne Maman (370&thinsp;g) — high fruit content, no artificial additives</span></span>
+          <a class="store-link" href="https://www.waitrose.com/ecom/products/bonne-maman-raspberry-conserve/077160-39213-39214" target="_blank" rel="noopener">Waitrose</a>
+        </li>
+        <li>
+          <span class="ing-qty">150&thinsp;ml</span>
+          <span><span class="ing-name">Double cream</span><span class="ing-brand">Tesco British Double Cream — must be double (min 48% fat); keep cold until whipping</span></span>
+          <a class="store-link" href="https://www.tesco.com/groceries/en-GB/products/262479533" target="_blank" rel="noopener">Tesco</a>
+        </li>
+        <li>
+          <span class="ing-qty">2&thinsp;tbsp</span>
+          <span><span class="ing-name">Icing sugar, for dusting</span><span class="ing-brand">Silver Spoon (500&thinsp;g) — fine milling for a smooth, even dusting</span></span>
+          <a class="store-link" href="https://www.tesco.com/groceries/en-GB/products/301965342" target="_blank" rel="noopener">Tesco</a>
+        </li>
+      </ul>
+      <p class="optional-note">Optional: 1–2&thinsp;tbsp whole milk if batter is stiffer than dropping consistency.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="section-heading">Method</p>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div>
+        <h2 class="step-title">Preheat oven &amp; prepare tins <span class="step-duration">15 min · passive</span></h2>
+        <ul class="step-process">
+          <li>Set oven to <strong>180&thinsp;&deg;C / 160&thinsp;&deg;C fan / Gas 4</strong>. Allow 15–20 full minutes to reach temperature before baking.</li>
+          <li>Using softened (not melted) butter, grease the base and sides of both 20&thinsp;cm sandwich tins. Trace each base on baking parchment, cut just inside the line, and press into each tin. <strong>Line the base only — never the sides.</strong></li>
+          <li>Place the rack in the exact centre of the oven. Both tins must bake on the same shelf.</li>
+        </ul>
+        <div class="step-cue"><strong>Tip:</strong> An oven thermometer confirms temperature. Most domestic ovens run 10–20&thinsp;&deg;C off from their dial.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>
+        <h2 class="step-title">Cream butter &amp; sugar <span class="step-duration">5–7 min</span></h2>
+        <ul class="step-process">
+          <li>Butter must be <strong>18–21&thinsp;&deg;C</strong> — soft under thumb, not greasy. Remove from fridge 45–60 minutes before.</li>
+          <li>Place butter and caster sugar in the mixer bowl. Start on <strong>low</strong> for 60 seconds, increase to <strong>medium</strong> (Speed 4 on KitchenAid). Beat 5–7 minutes, scraping every 90 seconds.</li>
+        </ul>
+        <div class="step-cue"><strong>Ready when:</strong> very pale, almost ivory, doubled in volume, mousse-like. No sugar grains when rubbed between fingers.</div>
+        <div class="step-warning"><strong>Under-creaming</strong> is the most common failure. Still yellow at 3 minutes — keep going.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div>
+        <h2 class="step-title">Add eggs <span class="step-duration">3–4 min</span></h2>
+        <ul class="step-process">
+          <li>Eggs must be at <strong>room temperature</strong>. Cold eggs cause curdling.</li>
+          <li>Add one at a time, beating 45–60 seconds between each on medium speed. Scrape the bowl before each addition.</li>
+        </ul>
+        <div class="step-warning"><strong>If it curdles:</strong> add 1 level tablespoon from your weighed flour and beat on low until smooth. Continue adding eggs one at a time.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div>
+        <h2 class="step-title">Add vanilla &amp; fold in flour <span class="step-duration">3–4 min · then bake immediately</span></h2>
+        <ul class="step-process">
+          <li>Add <strong>1 tsp vanilla extract</strong> to the batter and stir through gently.</li>
+          <li>Sift flour and baking powder together. Add in <strong>3 equal additions</strong>, folding after each with a large metal spoon using a figure-8 motion. ~10–12 folds per addition. Stop the moment no dry flour remains.</li>
+          <li><strong>Dropping test:</strong> batter should drop off a horizontal spoon in 4–6 seconds. Add milk 1 tbsp at a time if stiffer.</li>
+        </ul>
+        <div class="step-warning"><strong>Bake immediately.</strong> Leavening begins on contact with liquid. Do not rest the batter.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div>
+        <h2 class="step-title">Fill tins &amp; bake <span class="step-duration">20–25 min</span></h2>
+        <ul class="step-process">
+          <li>Weigh batter equally into both tins (within 5&thinsp;g). Level with a palette knife, leaving a faint 2–3&thinsp;mm dip in the centre. Tap each tin twice. Place side by side on the centre shelf.</li>
+          <li><strong>Do not open the oven for the first 15 minutes.</strong> Check from 20 minutes.</li>
+        </ul>
+        <div class="step-cue"><strong>Done when:</strong> even golden-amber top; springs back when pressed in the centre; skewer comes out clean.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">6</div>
+      <div>
+        <h2 class="step-title">Cool <span class="step-duration">45–60 min</span></h2>
+        <ul class="step-process">
+          <li>Rest in tins <strong>5–10 minutes</strong>. Loosen edges, invert onto wire racks. Peel off parchment while still warm.</li>
+          <li>Turn <strong>right-side up</strong>. Cool until completely cold at the centre — 45–60 minutes. Put your mixing bowl in the freezer now for whipping cream.</li>
+        </ul>
+        <div class="step-warning"><strong>Never fill a warm cake.</strong> Cream melts; jam soaks in. Both ruin the filling.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">7</div>
+      <div>
+        <h2 class="step-title">Whip cream &amp; assemble <span class="step-duration">10–15 min</span></h2>
+        <ul class="step-process">
+          <li><strong>Whip cream immediately before assembly.</strong> Pour cold double cream into the chilled bowl. Whip on low 30 seconds, then medium 2–3 minutes. Stop at <strong>soft-to-medium peaks</strong>: tip stands and holds, curls gently at the very end.</li>
+          <li>Place base sponge on serving plate, <strong>flat-side down</strong>. Spread 4&thinsp;tbsp conserve to within 1&thinsp;cm of the edge. Spoon cream onto jam, keeping 5&thinsp;mm inside the jam border.</li>
+          <li>Place second sponge with <strong>flat base up</strong>. Lower straight down. Apply lightest pressure only.</li>
+        </ul>
+        <div class="step-warning">Grainy or yellow cream means you&rsquo;ve over-whipped into butter — it cannot be recovered. Discard and start again.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">8</div>
+      <div>
+        <h2 class="step-title">Finish &amp; serve <span class="step-duration">5 min</span></h2>
+        <ul class="step-process">
+          <li><strong>Dust immediately before serving</strong> — icing sugar dissolves in 30–60 minutes. Hold a small sieve 25–30&thinsp;cm above the cake and tap in slow passes.</li>
+          <li>Serve at <strong>room temperature (18–20&thinsp;&deg;C)</strong>. Allow 20–30 minutes out of the fridge before serving.</li>
+        </ul>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="section">
+    <p class="section-heading">Baker&rsquo;s Notes</p>
+    <div class="notes-grid">
+      <div class="note-card">
+        <h3>Storage</h3>
+        <p>A cream-filled cake is perishable. Refrigerate; consume within <strong>24 hours</strong> of assembly. Unfilled sponge layers keep covered at room temperature for 24 hours. Add cream no more than 2 hours before serving.</p>
+      </div>
+      <div class="note-card">
+        <h3>Tradition</h3>
+        <p>The classic WI version uses jam only — no cream — with caster sugar (not icing sugar) dusted on top. The cream filling is a modern tearoom interpretation.</p>
+      </div>
+      <div class="note-card">
+        <h3>Variations</h3>
+        <p>Replace raspberry with strawberry jam for the most traditional version. Use lemon curd for a sharper contrast. Blackcurrant jam makes a bold winter variation.</p>
+      </div>
+    </div>
+    <div class="allergen-strip">
+      <strong>Contains allergens:</strong> Gluten (wheat flour) &middot; Dairy (butter, cream) &middot; Eggs &middot; May contain traces of tree nuts. Check individual product labels.
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer page">
+  <p class="footer-note">Ready to start baking? Use the guided step-by-step app with timers and checklists.</p>
+  <a class="app-cta" href="victoria-sponge-app/index.html">Open Guided Baking App →</a>
+  <p class="footer-note">Works on phone, tablet, and desktop &middot; Can be installed as an app</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <rect width="192" height="192" fill="#8B2635" rx="32"/>
+  <!-- Plate -->
+  <ellipse cx="96" cy="148" rx="68" ry="10" fill="#D4CFC8"/>
+  <!-- Bottom sponge -->
+  <rect x="28" y="110" width="136" height="34" rx="6" fill="#C49840"/>
+  <!-- Cream layer -->
+  <rect x="28" y="102" width="136" height="10" fill="#F5F2EE"/>
+  <!-- Jam layer -->
+  <rect x="28" y="96" width="136" height="8" fill="#C23B3B"/>
+  <!-- Cream layer -->
+  <rect x="28" y="88" width="136" height="10" fill="#F5F2EE"/>
+  <!-- Top sponge -->
+  <rect x="28" y="56" width="136" height="34" rx="6" fill="#C49840"/>
+  <!-- Icing sugar dots -->
+  <circle cx="60" cy="56" r="3" fill="white" opacity="0.7"/>
+  <circle cx="80" cy="52" r="2" fill="white" opacity="0.6"/>
+  <circle cx="96" cy="54" r="3" fill="white" opacity="0.7"/>
+  <circle cx="112" cy="51" r="2" fill="white" opacity="0.6"/>
+  <circle cx="130" cy="55" r="3" fill="white" opacity="0.7"/>
+</svg>
